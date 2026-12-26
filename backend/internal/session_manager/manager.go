@@ -3790,7 +3790,7 @@ func mergeSpawnAgentConfig(base ports.AgentConfig, cfg *ports.SpawnConfig) ports
 	if carriesAgentSelection(cfg) {
 		base.Model, base.Mode, base.DefaultModel = "", "", false
 	}
-	if cfg.EffortOverride || cfg.MovedHere {
+	if cfg.EffortOverride {
 		base.Effort = ""
 	}
 	return applySpawnAgentConfig(base, cfg.AgentConfig)
