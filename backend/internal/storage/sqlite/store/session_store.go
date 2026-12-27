@@ -1828,7 +1828,6 @@ func recordToUpdate(rec domain.SessionRecord) gen.UpdateSessionParams {
 		Effort:                           rec.Metadata.Effort,
 		MoveEffortOverride:               rec.MoveEffortOverride,
 		Harness_2:                        rec.Harness,
-		Effort_2:                         rec.Metadata.Effort,
 		UpdatedAt:                        rec.UpdatedAt,
 		AutomationLaunchCompleted:        rec.AutomationLaunchCompleted,
 	}
