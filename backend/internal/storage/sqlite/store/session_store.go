@@ -1826,6 +1826,7 @@ func recordToUpdate(rec domain.SessionRecord) gen.UpdateSessionParams {
 		ControllerGeneration:             rec.Metadata.ControllerGeneration,
 		Model:                            rec.Metadata.Model,
 		Effort:                           rec.Metadata.Effort,
+		MoveEffortOverride:               rec.MoveEffortOverride,
 		Harness_2:                        rec.Harness,
 		Effort_2:                         rec.Metadata.Effort,
 		UpdatedAt:                        rec.UpdatedAt,

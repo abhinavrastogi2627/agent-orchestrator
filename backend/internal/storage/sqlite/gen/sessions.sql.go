@@ -3010,7 +3010,7 @@ UPDATE sessions SET
     provider_conversation_id = ?, controller_generation = ?, model = ?, effort = ?, updated_at = ?,
     move_effort_override = CASE
         WHEN harness <> ? THEN NULL
-        WHEN move_effort_override IS NOT NULL AND effort <> ? THEN TRUE
+        WHEN move_effort_override IS NOT NULL AND (effort <> ? OR ?) THEN TRUE
         ELSE move_effort_override END,
     is_pinned = ?, pinned_at = ?, auto_inject_review = ?, auto_inject_ci = ?,
     automation_launch_completed = ?
@@ -3063,6 +3063,7 @@ type UpdateSessionParams struct {
 	UpdatedAt                        time.Time
 	Harness_2                        domain.AgentHarness
 	Effort_2                         string
+	MoveEffortOverride               *bool
 	IsPinned                         bool
 	PinnedAt                         sql.NullTime
 	AutoInjectReview                 bool
@@ -3120,6 +3121,7 @@ func (q *Queries) UpdateSession(ctx context.Context, arg UpdateSessionParams) er
 		arg.UpdatedAt,
 		arg.Harness_2,
 		arg.Effort_2,
+		arg.MoveEffortOverride,
 		arg.IsPinned,
 		arg.PinnedAt,
 		arg.AutoInjectReview,
