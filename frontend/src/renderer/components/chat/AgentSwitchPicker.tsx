@@ -116,6 +116,8 @@ export interface ActiveTurnModelInfo {
 /** What the chat surface passes down to turn the model control into this one. */
 export interface AgentSwitchProps {
 	projectId: string;
+	/** Choosing the inherited level pins it for a later move from local Chat. */
+	allowEffortReselection?: boolean;
 	/**
 	 * A Cloud task's organization: the agents' models are Cloud's for the
 	 * account (the ones its sessions run), not this computer's.
@@ -662,7 +664,7 @@ export function AgentModelPicker({
 								markModelPick();
 								// Remembered in every chat, so a switch to this agent starts at it next time.
 								if (source.onPickEffort && !agentSwitch.sideChat && !agentSwitch.label) rememberLastEffort(shownHarness, choice.value);
-								if (choice.value !== source.effort) source.onPickEffort?.(choice.value);
+								if (choice.value !== source.effort || (!pending && agentSwitch.allowEffortReselection)) source.onPickEffort?.(choice.value);
 							}}
 							className="text-xs text-foreground"
 						>
