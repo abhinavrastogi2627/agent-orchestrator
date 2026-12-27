@@ -343,13 +343,17 @@ export function TurnSettingsBar({
 		},
 		{ disabled: optionDisabled || !onChangeConfigOption || effortCleared, applyOnMount: autoSelectEffortOnOpen },
 	);
+	const changeTuning = (next: TurnSettings, picked: "model" | "reasoningEffort") => {
+		if (agentSwitch?.trackEffortPicks) onChange?.(next, picked);
+		else onChange?.(next);
+	};
 	const nativeEffortUnset = !settings.reasoningEffort || settings.reasoningEffort === "default";
 	useApplyEffortDefault(
 		`${harness}:${settings.model ?? fallback?.id}`,
 		// Only for a model this agent lists: just after a switch the settings can still be
 		// the previous agent's, and saving an effort would carry its model onto the new one.
 		nativeModelMenu && nativeEffortUnset && (selected ?? fallback) ? fallbackEffort(efforts, (selected ?? fallback)?.defaultEffort) : undefined,
-		(value) => onChange?.({ ...settings, reasoningEffort: value }, "model"),
+		(value) => changeTuning({ ...settings, reasoningEffort: value }, "model"),
 		{ disabled: optionDisabled || !onChange || effortCleared, applyOnMount: autoSelectEffortOnOpen },
 	);
 	const modeOption = grouped.mode;
@@ -481,7 +485,7 @@ export function TurnSettingsBar({
 			// Fast mode is kept only where the newly picked model offers it.
 			onPickModel: (id) => {
 				if (nativeUnavailable(id)) return;
-				onChange({
+				changeTuning({
 					...settings,
 					model: id,
 					reasoningEffort: undefined,
@@ -490,7 +494,7 @@ export function TurnSettingsBar({
 			},
 			efforts: efforts.map((value) => ({ value, label: formatEffortLabel(value, t) })),
 			effort: effortLabel,
-			onPickEffort: (value) => onChange({ ...settings, reasoningEffort: value }, "reasoningEffort"),
+			onPickEffort: (value) => changeTuning({ ...settings, reasoningEffort: value }, "reasoningEffort"),
 			onClearEffort: clearEffort,
 			...ultracodeControls,
 			...nativeFastControls,
@@ -813,7 +817,7 @@ function ModelEffortPicker({
 }: {
 	models: ChatModel[];
 	settings: TurnSettings;
-	onChange: (next: TurnSettings, picked?: keyof TurnSettings) => void;
+	onChange: (next: TurnSettings) => void;
 	disabled?: boolean;
 	modelLabel: string;
 	groupLabel: string;
@@ -832,10 +836,10 @@ function ModelEffortPicker({
 	const { t } = useTranslation();
 	const picker = useModelPickerTelemetry();
 	// Any applied choice is a pick; a different model is also a model change.
-	const change = (next: TurnSettings, picked: keyof TurnSettings) => {
+	const change = (next: TurnSettings) => {
 		picker.markPick();
 		if (next.model !== settings.model) uiUsage.modelChanged();
-		onChange(next, picked);
+		onChange(next);
 	};
 	const catalog = useMemo(() => models.map((model) => ({ ...model, label: model.displayName })), [models]);
 	const effortChoices = useMemo(() => efforts.map((value) => ({ value })), [efforts]);
@@ -875,7 +879,7 @@ function ModelEffortPicker({
 									searchActive={model.id === searchActiveID}
 									radio
 									disabled={Boolean(model.unavailableReason)}
-									onSelect={() => change({ ...settings, model: model.id, reasoningEffort: undefined }, "model")}
+									onSelect={() => change({ ...settings, model: model.id, reasoningEffort: undefined })}
 									className={cn("text-xs", model.id === settings.model ? "text-foreground" : "text-muted-foreground")}
 								>
 									<UnavailableLabel label={model.displayName} reason={model.unavailableReason} />
@@ -898,7 +902,7 @@ function ModelEffortPicker({
 								availability={availability}
 								defaultEffort={defaultEffort}
 								compact
-								onChange={(value) => change({ ...settings, reasoningEffort: value || undefined }, "reasoningEffort")}
+								onChange={(value) => change({ ...settings, reasoningEffort: value || undefined })}
 							/>
 						</OptionMenuSubContent>
 					</OptionMenuSub>
