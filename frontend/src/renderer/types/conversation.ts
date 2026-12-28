@@ -978,6 +978,7 @@ export interface ConversationActivity {
 	requestId?: string;
 	/** Structured-input resolution decoded from the daemon's detail payload. */
 	inputResponse?: {
+		withdrawn?: boolean;
 		action: "accept" | "decline" | "cancel";
 		content?: Record<string, unknown>;
 	};
