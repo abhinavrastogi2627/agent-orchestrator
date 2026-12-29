@@ -471,6 +471,12 @@ type ConversationProviderEvent struct {
 	ReviewID        sql.NullString
 }
 
+type ConversationQueueStop struct {
+	ConversationID string
+	Cutoff         time.Time
+	Harness        string
+}
+
 type ConversationQueuedEditDelivery struct {
 	ConversationID  string
 	ClientMessageID string
