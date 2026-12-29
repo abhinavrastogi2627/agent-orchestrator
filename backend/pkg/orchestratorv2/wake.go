@@ -35,6 +35,9 @@ const UserStartedLead = "Context only: tasks the user started themselves or aske
 // UserSteerNote goes with a message the user sent while the orchestrator was doing background work.
 const UserSteerNote = "The user sent this while you were doing background work they cannot see. Answer them first, now, before any other command that is not needed for the answer: write it as plain text, which they see in the chat, without a tag such as " + DigestMarker + ". The chat already shows them you are working, so write nothing until you have the answer. Then finish the background work, and do not repeat the answer when you end it."
 
+// MovedWorkNote goes with a message that may move the agent's running work to the background.
+const MovedWorkNote = "If a command or subagent of yours was running, it was moved to the background and goes on there. Do not start it again, wait for it or check on it: its result comes to you when it ends. Do whatever depends on it only then."
+
 // RedeliveredNote ends a wake sent again because the user's message stopped it.
 const RedeliveredNote = "This is being sent again: a message from the user stopped you while you were working on it, and that message has been answered. Check what you already did, do not repeat it, and finish the rest."
 
