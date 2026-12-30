@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { listAccountRemoteHosts } from "../lib/account-remote-hosts";
 
-export const accountHostsKey = (baseUrl: string) => ["account-remote-hosts", baseUrl] as const;
+export const accountHostsQueryKey = ["account-remote-hosts"] as const;
+export const accountHostsKey = (baseUrl: string) => [...accountHostsQueryKey, baseUrl] as const;
 
 /** Only what a view shows: the cache never holds other hosts' tokens. */
 export function useAccountHosts(baseUrl: string, enabled: boolean) {

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionInterfaceTransitionQueryKey } from "../hooks/useSessionInterfaceTransition";
+import { accountHostsKey } from "../hooks/useAccountHosts";
 import { providerConnectionsKey } from "../hooks/useProviderConnections";
 import { cloudAgentAccountLimitsQueryKey, cloudAgentAccountsListKey } from "../hooks/useCloudAgentAccounts";
 import { cloudChatEventsKey, cloudChatHistoryKey } from "../lib/cloud-chat-history";
@@ -28,21 +29,26 @@ describe("CloudOnboardingGate", () => {
 		state.userId = "user-1";
 	});
 
-	it("drops one account's Cloud projects when another signs in, and the shared ones on sign-out", () => {
+	it("drops one account's Cloud projects and machines when another signs in, and the shared ones on sign-out", () => {
 		const queryClient = new QueryClient();
 		const projects = [...cloudProjectsQueryKey, "org-1"];
 		const shared = [...sharedCloudWorkspacesQueryKey, "https://cloud.test", "user-1"];
+		const machines = accountHostsKey("https://cloud.test");
 		queryClient.setQueryData(projects, [{ id: "project-1" }]);
 		queryClient.setQueryData(shared, [{ id: "project-2" }]);
+		queryClient.setQueryData(machines, [{ hostId: "box-a", cloudAccess: "full" }]);
 		const gate = () => <QueryClientProvider client={queryClient}><CloudOnboardingGate /></QueryClientProvider>;
 		const view = render(gate());
 		expect(queryClient.getQueryData(projects)).toBeDefined();
 		state.userId = "user-2";
 		view.rerender(gate());
 		expect(queryClient.getQueryData(projects)).toBeUndefined();
+		expect(queryClient.getQueryData(machines)).toBeUndefined();
+		queryClient.setQueryData(machines, [{ hostId: "box-b", cloudAccess: "full" }]);
 		state.status = "unauthenticated";
 		view.rerender(gate());
 		expect(queryClient.getQueryData(shared)).toBeUndefined();
+		expect(queryClient.getQueryData(machines)).toBeUndefined();
 	});
 
 	it("drops every Cloud chat's events, history window and step log on sign-out", () => {

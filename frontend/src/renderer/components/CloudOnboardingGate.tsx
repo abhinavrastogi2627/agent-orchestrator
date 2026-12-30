@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCloudGate } from "../hooks/useCloudGate";
 import { useCloudSession } from "../lib/cloud-session";
+import { accountHostsQueryKey } from "../hooks/useAccountHosts";
 import { cloudOrgQueryKey } from "../hooks/useCloudOrg";
 import { cloudBillingQueryKey } from "../hooks/useCloudOffering";
 import { cloudMeQueryKey } from "../lib/cloud-offering";
@@ -32,6 +33,7 @@ export function CloudOnboardingGate() {
 		queryClient.removeQueries({ queryKey: cloudProjectsQueryKey });
 		queryClient.removeQueries({ queryKey: cloudSessionsQueryKey });
 		queryClient.removeQueries({ queryKey: sharedCloudWorkspacesQueryKey });
+		queryClient.removeQueries({ queryKey: accountHostsQueryKey });
 		queryClient.removeQueries({ queryKey: cloudOrgQueryKey });
 		queryClient.removeQueries({ queryKey: cloudMeQueryKey });
 		queryClient.removeQueries({ queryKey: cloudBillingQueryKey });
@@ -47,7 +49,7 @@ export function CloudOnboardingGate() {
 		clearCloudChatCaches(queryClient);
 	}, [status, queryClient]);
 
-	// Two accounts can be in one organization, whose lists are cached by organization.
+	// Two accounts can share an organization or a control plane, which key these lists.
 	const lastUserId = useRef(userId);
 	useLayoutEffect(() => {
 		const switched = lastUserId.current !== "" && userId !== "" && lastUserId.current !== userId;
@@ -56,6 +58,7 @@ export function CloudOnboardingGate() {
 		clearCloudFolders(queryClient);
 		void queryClient.resetQueries({ queryKey: cloudProjectsQueryKey });
 		void queryClient.resetQueries({ queryKey: cloudSessionsQueryKey });
+		void queryClient.resetQueries({ queryKey: accountHostsQueryKey });
 	}, [queryClient, userId]);
 
 	if (!cloudEnabled) return null;
