@@ -719,13 +719,14 @@ func TestWorkerMessageStillQueuesBehindARunningTurn(t *testing.T) {
 
 type movingAgent struct {
 	*steerRecorder
-	tasks []ports.ChatBackgroundTask
+	tasks    []ports.ChatBackgroundTask
+	tasksErr error
 }
 
 func (a *movingAgent) BackgroundTasks(context.Context) ([]ports.ChatBackgroundTask, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return slices.Clone(a.tasks), nil
+	return slices.Clone(a.tasks), a.tasksErr
 }
 
 func TestAnAgentThatMovesWorkToTheBackgroundIsNotStoppedWhileItRunsThere(t *testing.T) {
@@ -757,7 +758,14 @@ func TestAnAgentThatMovesWorkToTheBackgroundIsNotStoppedWhileItRunsThere(t *test
 		t.Fatalf("stopped %v, which ends the background work for good", stopped)
 	}
 	agent.mu.Lock()
-	agent.tasks = nil
+	agent.tasks, agent.tasksErr = nil, errors.New("the agent did not answer")
+	agent.mu.Unlock()
+	time.Sleep(300 * time.Millisecond)
+	if stopped := r.interrupts(); len(stopped) != 0 {
+		t.Fatalf("stopped %v without knowing what runs in the background", stopped)
+	}
+	agent.mu.Lock()
+	agent.tasksErr = nil
 	agent.mu.Unlock()
 	deadline := time.Now().Add(5 * time.Second)
 	for len(r.interrupts()) == 0 && time.Now().Before(deadline) {
@@ -787,6 +795,15 @@ func TestAMessageDuringTheAgentsOwnWorkSaysThatItMoved(t *testing.T) {
 	sent := r.awaitSent(t, 2)
 	if strings.Contains(sent[0], orchestratorv2.MovedWorkNote) || !strings.Contains(sent[1], orchestratorv2.MovedWorkNote) {
 		t.Fatalf("provider got %q, want the note only on the message sent during the agent's own work", sent)
+	}
+	r.started(t, 2)
+	r.end(t, 2, domain.TurnStateCompleted)
+	r.quiet(t)
+
+	r.send(t, "/goal clear", domain.MessageOriginHuman)
+
+	if sent := r.awaitSent(t, 3); sent[2] != "/goal clear" {
+		t.Fatalf("provider got %q, want the command unchanged", sent[2])
 	}
 }
 
