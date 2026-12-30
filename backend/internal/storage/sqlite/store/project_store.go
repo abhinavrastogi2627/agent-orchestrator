@@ -152,6 +152,9 @@ func (s *Store) ListWorkspaceRepos(ctx context.Context, projectID string) ([]dom
 }
 
 func upsertWorkspaceRepo(ctx context.Context, q *gen.Queries, projectID domain.ProjectID, repo domain.WorkspaceRepoRecord) error {
+	if err := domain.ValidateProjectLoginEnv(repo.Setup.Env); err != nil {
+		return err
+	}
 	setup, err := json.Marshal(repo.Setup)
 	if err != nil {
 		return errors.Errorf("encode setup for workspace repo %s: %w", repo.Name, err)
@@ -173,6 +176,7 @@ func upsertWorkspaceRepo(ctx context.Context, q *gen.Queries, projectID domain.P
 func unmarshalWorkspaceRepoSetup(raw string) domain.WorkspaceRepoSetup {
 	var setup domain.WorkspaceRepoSetup
 	_ = json.Unmarshal([]byte(raw), &setup)
+	dropClaudeLogin(setup.Env)
 	return setup
 }
 
@@ -451,6 +455,9 @@ func projectConfigRevision(raw sql.NullString) string {
 // JSON column. An IsZero config stores SQL NULL so an unset config round-trips
 // back to a zero value rather than an empty object.
 func marshalProjectConfig(cfg domain.ProjectConfig) (sql.NullString, error) {
+	if err := domain.ValidateProjectLoginEnv(cfg.Env); err != nil {
+		return sql.NullString{}, err
+	}
 	if cfg.IsZero() {
 		return sql.NullString{}, nil
 	}
@@ -474,6 +481,7 @@ func unmarshalProjectConfig(s sql.NullString) domain.ProjectConfig {
 	if err := json.Unmarshal([]byte(s.String), &cfg); err != nil {
 		return domain.ProjectConfig{}
 	}
+	dropClaudeLogin(cfg.Env)
 	return cfg
 }
 
@@ -487,6 +495,7 @@ func unmarshalProjectConfigStrict(s sql.NullString) (domain.ProjectConfig, error
 	if err := json.Unmarshal([]byte(s.String), &cfg); err != nil {
 		return domain.ProjectConfig{}, errors.Errorf("decode stored project config: %w", err)
 	}
+	dropClaudeLogin(cfg.Env)
 	return cfg, nil
 }
 
@@ -766,6 +775,9 @@ func (s *Store) RemoveAddedWorkspaceRepo(ctx context.Context, projectID, name st
 // UpdateWorkspaceRepoSetup replaces one repo's setup and reports whether the
 // repo exists.
 func (s *Store) UpdateWorkspaceRepoSetup(ctx context.Context, projectID, name string, setup domain.WorkspaceRepoSetup) (bool, error) {
+	if err := domain.ValidateProjectLoginEnv(setup.Env); err != nil {
+		return false, err
+	}
 	data, err := json.Marshal(setup)
 	if err != nil {
 		return false, errors.Errorf("encode setup for workspace repo %s: %w", name, err)
@@ -869,4 +881,12 @@ func (s *Store) SetProjectOrchestratorAgent(ctx context.Context, id string, harn
 		return err
 	})
 	return updated, err
+}
+
+func dropClaudeLogin(env map[string]string) {
+	for name := range env {
+		if strings.EqualFold(name, "CLAUDE_CODE_OAUTH_TOKEN") {
+			delete(env, name)
+		}
+	}
 }

@@ -2326,6 +2326,46 @@ paths:
         provider accepts the key
       tags:
       - agents
+  /api/v1/agents/accounts/claude-login-notice:
+    get:
+      operationId: getClaudeLoginNotice
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaudeLoginNoticeResponse'
+          description: OK
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+          description: Not Implemented
+      summary: List projects that need a Claude login settings notice
+      tags:
+      - agents
+    post:
+      operationId: acknowledgeClaudeLoginNotice
+      responses:
+        "204":
+          description: No Content
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+          description: Not Implemented
+      summary: Acknowledge the Claude login settings notice and clear retired project
+        credentials
+      tags:
+      - agents
   /api/v1/agents/accounts/login:
     post:
       operationId: startAgentAccountLogin
@@ -26649,7 +26689,6 @@ components:
         kind:
           enum:
           - subscription
-          - setup_token
           - api_key
           - metered
           type: string
@@ -29114,6 +29153,13 @@ components:
       - prs
       - branchChanged
       - takenOverFrom
+      type: object
+    ClaudeLoginNoticeResponse:
+      properties:
+        projects:
+          items:
+            type: string
+          type: array
       type: object
     CleanupSessionsResponse:
       properties:
@@ -32532,7 +32578,6 @@ components:
           - browser
           - console
           - sso
-          - setup_token
           - device_code
           - api_key
           - access_token
@@ -40259,6 +40304,8 @@ components:
           type: string
         claude:
           type: string
+        claudeSignInRequired:
+          type: boolean
         codex:
           type: string
         opencode:
@@ -43174,7 +43221,6 @@ components:
           - browser
           - console
           - sso
-          - setup_token
           - device_code
           - api_key
           - access_token
@@ -43197,8 +43243,6 @@ components:
       type: object
     StartAgentAccountLoginResponse:
       properties:
-        account:
-          $ref: '#/components/schemas/AgentAccountResponse'
         authOperationId:
           type: string
         operationId:
