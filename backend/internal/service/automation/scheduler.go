@@ -168,7 +168,7 @@ func (s *Service) dispatch(ctx context.Context, store schedulerStore, run domain
 	accountMoved := false
 	if reuse && s.login != nil {
 		var waiting bool
-		accountID, waiting = s.login(ctx, id, previous.Harness, "")
+		accountID, waiting = s.login(ctx, id, previous.Harness, run.LoginAccountID)
 		accountMoved = run.LoginAccountID != "" && run.LoginAccountID != accountID
 		if accountMoved {
 			reuse = false
