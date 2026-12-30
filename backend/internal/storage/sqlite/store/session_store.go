@@ -1946,3 +1946,7 @@ func unmarshalImportSource(raw string) *domain.SessionImportSource {
 	}
 	return &source
 }
+
+func (s *Store) SessionsAwaitingLogin(ctx context.Context) ([]domain.SessionID, error) {
+	return s.qr.SessionsAwaitingLogin(ctx, domain.NeedsSignIn)
+}

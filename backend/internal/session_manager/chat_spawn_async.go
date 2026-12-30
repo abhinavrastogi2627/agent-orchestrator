@@ -13,6 +13,7 @@ import (
 )
 
 type asyncChatSpawn struct {
+	waitForLogin      bool
 	cfg               ports.SpawnConfig
 	project           domain.ProjectRecord
 	projectKind       domain.ProjectKind
@@ -106,6 +107,13 @@ func (m *Manager) beginAsyncChatSpawn(ctx context.Context, in asyncChatSpawn) (d
 			rollback()
 			return domain.SessionRecord{}, 0, 0, err
 		}
+	}
+	if in.waitForLogin {
+		rec, err = m.setProvisionState(ctx, id, domain.SessionProvisionProvisioning, domain.NeedsSignIn)
+		if err == nil && in.releaseHarness != nil {
+			in.releaseHarness()
+		}
+		return rec, in.promptBytes, in.systemPromptBytes, err
 	}
 	in.record = rec
 	// Each Setup step has its own limit; the start budget leaves room for all of them.
@@ -359,7 +367,7 @@ func (m *Manager) completeAsyncChatSpawn(ctx context.Context, in asyncChatSpawn)
 	started := BeginSpawnStep(ctx, SpawnStepAgentStart)
 	if in.earlyAgent && m.chat.HasLiveChatController(id) {
 		m.logger.Debug("spawn: using the prepared task's agent", "sessionID", id)
-	} else if _, err := m.launchChatController(ctx, chatSpawn{
+	} else if launched, err := m.launchChatController(ctx, chatSpawn{
 		cfg:              in.cfg,
 		project:          in.project,
 		projectKind:      in.projectKind,
@@ -375,6 +383,9 @@ func (m *Manager) completeAsyncChatSpawn(ctx context.Context, in asyncChatSpawn)
 	}); err != nil {
 		started(err)
 		fail(err)
+		return
+	} else if launched.WaitingForLogin() {
+		started(nil)
 		return
 	}
 	started(nil)
@@ -745,7 +756,7 @@ func (m *Manager) failInterruptedProvisioningRecords(ctx context.Context, recs [
 	var failures []error
 	var retries []domain.SessionRecord
 	for _, rec := range recs {
-		if rec.IsTerminated || rec.IsTaskPreparation || !rec.ProvisionState.IsProvisioning() {
+		if rec.IsTerminated || rec.IsTaskPreparation || rec.WaitingForLogin() || !rec.ProvisionState.IsProvisioning() {
 			continue
 		}
 		if _, err := m.setProvisionState(ctx, rec.ID, domain.SessionProvisionFailed,
