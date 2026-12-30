@@ -369,6 +369,9 @@ func (s *Service) completeAndAdoptActive(ctx context.Context, store schedulerSto
 	}
 	var problems []error
 	for _, run := range runs {
+		if run.Status == domain.AutomationRunPending {
+			continue
+		}
 		if run.Status == domain.AutomationRunSpawning {
 			session, ok, lookupErr := store.GetSessionByAutomationRunID(ctx, run.ID)
 			if lookupErr != nil {
