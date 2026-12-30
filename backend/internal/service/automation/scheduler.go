@@ -15,6 +15,8 @@ import (
 	sessionmanager "github.com/aoagents/agent-orchestrator/backend/internal/session_manager"
 )
 
+var errOrchestratorMoved = errors.New("Waiting for the project orchestrator to close or return to the original account")
+
 const (
 	dueScanLimit      = 100
 	dispatchScanLimit = 100
@@ -102,7 +104,9 @@ func (s *Service) Tick(ctx context.Context, at time.Time) error {
 		claims = append(claims, run)
 	}
 	for _, run := range claims {
-		if err := s.dispatch(ctx, store, run, now); err != nil {
+		if err := s.dispatch(ctx, store, run, now); errors.Is(err, errOrchestratorMoved) {
+			continue
+		} else if err != nil {
 			problems = append(problems, errors.Errorf("automation run %s: %w", run.ID, err))
 		} else {
 			s.wake()
@@ -207,7 +211,14 @@ func (s *Service) dispatch(ctx context.Context, store schedulerStore, run domain
 			return park()
 		}
 	}
-	if definition.Kind == domain.KindOrchestrator && !accountMoved {
+	if definition.Kind == domain.KindOrchestrator {
+		if accountMoved {
+			_, err := store.ReleaseAutomationRun(context.WithoutCancel(ctx), run.ID, errOrchestratorMoved.Error(), now)
+			if err != nil {
+				return err
+			}
+			return errOrchestratorMoved
+		}
 		if err := s.closeLastRunOrchestrator(ctx, store, definition); err != nil {
 			if run.Manual && ctx.Err() == nil {
 				_, markErr := store.FailAutomationRun(context.WithoutCancel(ctx), run.ID, runError(err), now)
