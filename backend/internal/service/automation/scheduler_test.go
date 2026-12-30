@@ -181,6 +181,7 @@ type recordingSpawner struct {
 	clientIDs      []string
 	sentOwner      string
 	sentName       string
+	resumeErr      error
 	sendErr        error
 	killErr        error
 	killFreed      bool
@@ -218,7 +219,7 @@ func (s *recordingSpawner) RequestAutomationKill(_ context.Context, id domain.Se
 
 func (s *recordingSpawner) ResumeAutomationAgent(_ context.Context, id domain.SessionID, _ string) error {
 	s.resumed = append(s.resumed, id)
-	return nil
+	return s.resumeErr
 }
 
 func (s *recordingSpawner) SendAutomationPrompt(_ context.Context, id domain.SessionID, message, clientMessageID, automationName, ownerID string) error {
@@ -992,7 +993,25 @@ func TestManualRunKeepsItsOccurrenceWhenLoginExpiresDuringLaunch(t *testing.T) {
 	if err := svc.Tick(t.Context(), now); err != nil {
 		t.Fatal(err)
 	}
-	if got := store.runs[run.ID]; got.Status != domain.AutomationRunPending || got.LoginAccountID != "saved" || len(spawner.kills) != 1 {
+	if got := store.runs[run.ID]; got.Status != domain.AutomationRunPending || got.LoginAccountID != "saved" || len(spawner.calls) != 1 || spawner.calls[0].AgentAccountID != "saved" || len(spawner.kills) != 1 {
 		t.Fatalf("run %+v cleanup %v", got, spawner.kills)
+	}
+}
+
+func TestRunWaitsOnFreshLaunchAfterResumeFailure(t *testing.T) {
+	now := time.Now().UTC()
+	store := continuedRunStore(now, domain.SessionRecord{ID: "previous", Mode: domain.SessionModeChat, Harness: domain.HarnessClaudeCode, Kind: domain.KindWorker, Activity: domain.Activity{State: domain.ActivityExited}})
+	spawner := &recordingSpawner{store: store, resumeErr: errors.New("unavailable"), spawnErr: ports.ErrAgentAuthRequired}
+	svc := New(Deps{Store: store, Spawner: spawner, Login: func(_ context.Context, id domain.SessionID, _ domain.AgentHarness, _ string) (string, bool) {
+		if id != "" {
+			return "previous", false
+		}
+		return "fresh", false
+	}})
+	if err := svc.Tick(t.Context(), now); err != nil {
+		t.Fatal(err)
+	}
+	if run := store.runs["run-2"]; len(spawner.resumed) != 1 || len(spawner.calls) != 1 || spawner.calls[0].AgentAccountID != "fresh" || run.LoginAccountID != "fresh" || run.Status != domain.AutomationRunPending {
+		t.Fatalf("launches %v, run %+v", len(spawner.calls), run)
 	}
 }
