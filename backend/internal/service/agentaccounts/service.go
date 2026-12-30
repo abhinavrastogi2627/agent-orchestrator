@@ -2271,9 +2271,6 @@ func (s *Service) LaunchLogin(ctx context.Context, id domain.SessionID, harness 
 		if err != nil {
 			return "", false
 		}
-		if pinned != "" && pinned != accountID {
-			return pinned, true
-		}
 		pinned = accountID
 	} else if pinned == "" {
 		account, err := s.newSessionAccount(ctx, p)
