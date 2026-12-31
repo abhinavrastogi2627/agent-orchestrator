@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { Theme } from "../theme";
 import { useThemedStyles } from "../ThemeProvider";
-import { space, type } from "../tokens";
+import { font, space, type } from "../tokens";
 import { Button, SheetScreen } from "../ui";
 import { OrchestratorFace } from "./OrchestratorFace";
 
@@ -42,10 +42,10 @@ export function OrchestratorIntroSheet({ onDone }: { onDone(): void }) {
 
 const makeStyles = (t: Theme) => StyleSheet.create({
 	faces: { flexDirection: "row", justifyContent: "center", gap: space.md, marginTop: space.md },
-	title: { marginTop: space.lg, textAlign: "center", fontFamily: "DMSans_600SemiBold", color: t.textPrimary, fontSize: type.title3.fontSize, lineHeight: type.title3.lineHeight },
+	title: { marginTop: space.lg, textAlign: "center", fontFamily: font.semibold, color: t.textPrimary, fontSize: type.title3.fontSize, lineHeight: type.title3.lineHeight },
 	points: { marginTop: space.lg, gap: space.md },
 	point: { gap: space.hair },
-	pointTitle: { fontFamily: "DMSans_600SemiBold", color: t.textPrimary, fontSize: type.subheadline.fontSize, lineHeight: type.subheadline.lineHeight },
-	pointBody: { fontFamily: "DMSans_400Regular", color: t.textSecondary, fontSize: type.subheadline.fontSize, lineHeight: type.subheadline.lineHeight },
+	pointTitle: { fontFamily: font.semibold, color: t.textPrimary, fontSize: type.subheadline.fontSize, lineHeight: type.subheadline.lineHeight },
+	pointBody: { fontFamily: font.regular, color: t.textSecondary, fontSize: type.subheadline.fontSize, lineHeight: type.subheadline.lineHeight },
 	action: { marginTop: space.xl },
 });

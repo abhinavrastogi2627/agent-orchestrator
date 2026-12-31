@@ -4,7 +4,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { Theme } from "../theme";
 import { useThemedStyles } from "../ThemeProvider";
-import { radius, space, type } from "../tokens";
+import { font, radius, space, type } from "../tokens";
 import { ChatMarkdown } from "./ChatMarkdown";
 import type { Joins } from "./bubbleRuns";
 import { orchestratorMessageOf, orchestratorMessageText } from "./orchestratorChat";
@@ -44,6 +44,6 @@ function makeStyles(t: Theme) {
 		// Without its face it reads as the agent's reply does: on the page, not in a bubble.
 		plain: { alignSelf: "stretch" },
 		marker: { alignSelf: "center", marginVertical: space.sm, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.pill, backgroundColor: t.bgSubtle },
-		markerText: { fontFamily: "DMSans_400Regular", color: t.textFaint, fontSize: type.footnote.fontSize },
+		markerText: { fontFamily: font.regular, color: t.textFaint, fontSize: type.footnote.fontSize },
 	});
 }

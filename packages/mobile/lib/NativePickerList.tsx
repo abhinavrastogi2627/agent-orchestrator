@@ -127,7 +127,7 @@ function OptionRow({ option, selected, onSelect }: { option: PickerOption; selec
 		// Every detail at one size: a bare string falls back to body size, and a
 		// sheet mixing it with an amber one (accounts with their usage) read uneven.
 		const detail = option.detail
-			? <SwiftUIText modifiers={[font({ textStyle: "footnote" }), foregroundStyle(option.warn ? t.amber : { type: "color", color: "secondaryLabel" })]}>{option.detail}</SwiftUIText>
+			? <SwiftUIText modifiers={[font({ textStyle: "footnote" }), foregroundStyle(option.warn ? t.orange : { type: "color", color: "secondaryLabel" })]}>{option.detail}</SwiftUIText>
 			: undefined;
 		return (
 			<ListItem
@@ -153,7 +153,7 @@ function OptionRow({ option, selected, onSelect }: { option: PickerOption; selec
 		>
 			<ComposeListItem.LeadingContent><RadioButton selected={selected} /></ComposeListItem.LeadingContent>
 			<ComposeListItem.HeadlineContent><ComposeText>{option.title}</ComposeText></ComposeListItem.HeadlineContent>
-			{option.detail ? <ComposeListItem.SupportingContent><ComposeText color={option.warn ? t.amber : undefined}>{option.detail}</ComposeText></ComposeListItem.SupportingContent> : null}
+			{option.detail ? <ComposeListItem.SupportingContent><ComposeText color={option.warn ? t.orange : undefined}>{option.detail}</ComposeText></ComposeListItem.SupportingContent> : null}
 			{option.mark ? <ComposeListItem.TrailingContent><RNHostView matchContents>{option.mark}</RNHostView></ComposeListItem.TrailingContent> : null}
 		</ComposeListItem>
 	);
